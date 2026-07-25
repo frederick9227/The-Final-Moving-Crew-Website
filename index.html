@@ -651,7 +651,6 @@ footer{background:var(--ink); color:var(--paper); padding:64px 0 28px;}
   .nav-inner{padding:14px 20px;}
 }
 </style>
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCnyk4QOzSRC-agh3KN1Pc-3JUSGyBKkro&libraries=places&loading=async" async defer></script>
 </head>
 <body>
  
@@ -1004,18 +1003,13 @@ footer{background:var(--ink); color:var(--paper); padding:64px 0 28px;}
             </div>
             <div class="f-row" id="f-from">
               <label for="c-from">Moving from (address)</label>
-              <input type="text" id="c-from" name="Moving From Address" placeholder="Start typing an address...">
+              <input type="text" id="c-from" name="Moving From Address" placeholder="123 Main St, Salt Lake City, UT">
               <div class="f-error">Enter a starting address.</div>
             </div>
             <div class="f-row" id="f-to">
               <label for="c-to">Moving to (address)</label>
-              <input type="text" id="c-to" name="Moving To Address" placeholder="Start typing an address...">
+              <input type="text" id="c-to" name="Moving To Address" placeholder="456 State St, Provo, UT">
               <div class="f-error">Enter a destination address.</div>
-            </div>
-            <div class="f-row" id="f-distance" style="display:none;">
-              <label>Distance</label>
-              <div id="distanceDisplay" style="font-size:14.5px; font-weight:600; color:var(--orange-dark); padding:9px 0;"></div>
-              <input type="hidden" id="c-distance" name="Distance (Miles)">
             </div>
             <div class="f-row" id="f-date">
               <label for="c-date">Preferred move date</label>
@@ -1198,79 +1192,6 @@ function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
 function validAddress(v){ return v.trim().length >= 5; }
  
 // ===== Address autocomplete + live distance calculation =====
-let fromPlace = null;
-let toPlace = null;
- 
-function initAddressAutocomplete(){
-  if(typeof google === 'undefined' || !google.maps || !google.maps.places){
-    // Maps failed to load — fields still work as plain text, just no autocomplete/distance
-    return;
-  }
- 
-  try {
-    const fromInput = document.getElementById('c-from');
-    const toInput = document.getElementById('c-to');
- 
-    const options = {
-      componentRestrictions: { country: 'us' },
-      fields: ['formatted_address', 'geometry'],
-      types: ['address']
-    };
- 
-    const fromAutocomplete = new google.maps.places.Autocomplete(fromInput, options);
-    const toAutocomplete = new google.maps.places.Autocomplete(toInput, options);
- 
-    fromAutocomplete.addListener('place_changed', () => {
-      fromPlace = fromAutocomplete.getPlace();
-      tryCalculateDistance();
-    });
- 
-    toAutocomplete.addListener('place_changed', () => {
-      toPlace = toAutocomplete.getPlace();
-      tryCalculateDistance();
-    });
-  } catch(err) {
-    // Autocomplete failed to initialize (bad key, disabled API, etc.) — fields remain plain text inputs
-  }
-}
- 
-function tryCalculateDistance(){
-  if(!fromPlace || !toPlace || !fromPlace.geometry || !toPlace.geometry) return;
- 
-  const distanceRow = document.getElementById('f-distance');
-  const distanceDisplay = document.getElementById('distanceDisplay');
-  const distanceHidden = document.getElementById('c-distance');
- 
-  const service = new google.maps.DistanceMatrixService();
-  service.getDistanceMatrix({
-    origins: [fromPlace.geometry.location],
-    destinations: [toPlace.geometry.location],
-    travelMode: google.maps.TravelMode.DRIVING,
-    unitSystem: google.maps.UnitSystem.IMPERIAL
-  }, (response, status) => {
-    if(status !== 'OK'){
-      distanceRow.style.display = 'none';
-      return;
-    }
-    const result = response.rows[0].elements[0];
-    if(result.status !== 'OK'){
-      distanceRow.style.display = 'none';
-      return;
-    }
-    const miles = (result.distance.value / 1609.34).toFixed(1);
-    distanceDisplay.textContent = 'Approx. ' + miles + ' miles, ' + result.duration.text + ' drive';
-    distanceHidden.value = miles;
-    distanceRow.style.display = 'block';
-  });
-}
- 
-// Initialize once the page (and Maps script) has loaded
-if(document.readyState === 'complete'){
-  initAddressAutocomplete();
-} else {
-  window.addEventListener('load', initAddressAutocomplete);
-}
- 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   let valid = true;
@@ -1314,7 +1235,6 @@ form.addEventListener('submit', async (e) => {
       move_date: date,
       from_address: from,
       to_address: to,
-      distance_miles: document.getElementById('c-distance').value || 'not calculated',
       notes: notes,
       submitted_at: new Date().toISOString()
     })
@@ -1331,8 +1251,6 @@ form.addEventListener('submit', async (e) => {
       contactCard.classList.add('submitted');
       formSuccess.classList.add('show');
       showToast('Request sent — ticket logged.');
-      fromPlace = null;
-      toPlace = null;
     } else {
       throw new Error('Submission failed');
     }
@@ -1361,3 +1279,4 @@ document.getElementById('c-date').min = new Date().toISOString().split('T')[0];
  
 </body>
 </html>
+ 
