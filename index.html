@@ -651,7 +651,7 @@ footer{background:var(--ink); color:var(--paper); padding:64px 0 28px;}
   .nav-inner{padding:14px 20px;}
 }
 </style>
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA0kSa8KBWuUoiZwQsgRFixsaeTb-GJK9Y&libraries=places&loading=async" async defer></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCnyk4QOzSRC-agh3KN1Pc-3JUSGyBKkro&libraries=places&loading=async" async defer></script>
 </head>
 <body>
  
@@ -1207,27 +1207,31 @@ function initAddressAutocomplete(){
     return;
   }
  
-  const fromInput = document.getElementById('c-from');
-  const toInput = document.getElementById('c-to');
+  try {
+    const fromInput = document.getElementById('c-from');
+    const toInput = document.getElementById('c-to');
  
-  const options = {
-    componentRestrictions: { country: 'us' },
-    fields: ['formatted_address', 'geometry'],
-    types: ['address']
-  };
+    const options = {
+      componentRestrictions: { country: 'us' },
+      fields: ['formatted_address', 'geometry'],
+      types: ['address']
+    };
  
-  const fromAutocomplete = new google.maps.places.Autocomplete(fromInput, options);
-  const toAutocomplete = new google.maps.places.Autocomplete(toInput, options);
+    const fromAutocomplete = new google.maps.places.Autocomplete(fromInput, options);
+    const toAutocomplete = new google.maps.places.Autocomplete(toInput, options);
  
-  fromAutocomplete.addListener('place_changed', () => {
-    fromPlace = fromAutocomplete.getPlace();
-    tryCalculateDistance();
-  });
+    fromAutocomplete.addListener('place_changed', () => {
+      fromPlace = fromAutocomplete.getPlace();
+      tryCalculateDistance();
+    });
  
-  toAutocomplete.addListener('place_changed', () => {
-    toPlace = toAutocomplete.getPlace();
-    tryCalculateDistance();
-  });
+    toAutocomplete.addListener('place_changed', () => {
+      toPlace = toAutocomplete.getPlace();
+      tryCalculateDistance();
+    });
+  } catch(err) {
+    // Autocomplete failed to initialize (bad key, disabled API, etc.) — fields remain plain text inputs
+  }
 }
  
 function tryCalculateDistance(){
